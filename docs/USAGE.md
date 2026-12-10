@@ -11,3 +11,7 @@ Settings puts **Accent color** and **Light/Dark mode** on one row. Accent choice
 Settings also explains always-on app safeguards and recovery/removal. About is specific to App Control, does not scroll, and includes version, build date, creator and the GPL license link.
 
 Android stores disabled-user state across app exits and restarts. Raven has no boot receiver or watcher. The last enabled/disabled action and date remain in the footer; the switch-instruction footer has been removed.
+
+## Dates and recovery export
+
+Disabled cards show the date Raven recorded. Older disables show date unavailable. Re-enabling clears the recorded date. Settings → Export recovery list saves currently disabled apps and ADB re-enable commands through the Android file picker. The export includes system apps regardless of the visible filter and requires an authorized ADB connection to run its commands. Export a fresh list after changing app states. Search and scroll positions are retained while navigating and recreating the screen.

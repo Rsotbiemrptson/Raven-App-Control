@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — December 10, 2026
+
+- Added disabled dates and Settings recovery-list export.
+- Preserved search and list positions across navigation and screen recreation.
+- Extended sidebar backgrounds behind system bars with safe control spacing.
+
+
 ## 1.2.2 — November 6, 2026
 
 - Standardized About width, icon, type sizes and spacing across the Raven apps.
