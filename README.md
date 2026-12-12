@@ -6,22 +6,22 @@
 
 Disable and re-enable apps on AYN devices while preserving their installed files and data, with search, system-app filtering and protection for essential components.
 
-**Current release: 1.3.0** · Package: `dev.raven.control` · Version code: `7` · License: **GPL-3.0-only**
+**Current release: 1.3.1** · Package: `dev.raven.control` · Version code: `8` · License: **GPL-3.0-only**
 
-[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.0/Raven-App-Control-1.3.0.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.0)
+[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.1/Raven-App-Control-1.3.1.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.1)
 
 ## Features
 
 - Switch apps off until you choose to enable them again.
 - Search by app name or package; browse Enabled and Disabled.
-- Show or hide system apps from the three-dot menu.
+- Show or hide system apps using the toggle beside Search.
 - Protect Raven itself, Android essentials, platform-signed and non-launchable system components, shared identities, launchers, enabled keyboards, active accessibility services and device administrators.
 - Shared Raven sidebar/card palettes, with light/dark appearance and a color wheel, RGB sliders, hex input and six preset dots.
 - Works offline without ads, analytics, internet permission or a background monitoring service.
 
 ## Compatibility
 
-Tested on **AYN Odin 2 running Android 13**, in the device owner's profile. Requires the working AYN factory `PServerBinder` root service. Other models and firmware require hardware compatibility testing. It does not root a device or install a root manager. A generic `su` backend is not included.
+Tested on **AYN Odin 3 running Android 15** and previously on **Odin 2 running Android 13**, in the device owner's profile. Requires the working AYN factory `PServerBinder` root service. Other models and firmware require hardware compatibility testing. It does not root a device or install a root manager. A generic `su` backend is not included.
 
 Android 11/API 30 or later is required to install. Meeting that Android version alone does not establish factory-root compatibility.
 
@@ -43,13 +43,13 @@ Disabling a system app can affect features that depend on it. Protected-app rule
 Compare the APK's SHA-256 with the release's `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Raven-App-Control-1.3.0.apk -Algorithm SHA256
+Get-FileHash .\Raven-App-Control-1.3.1.apk -Algorithm SHA256
 ```
 
-Version 1.3.0 SHA-256:
+Version 1.3.1 SHA-256:
 
 ```text
-8d55bc348afb4c3cc7549cb9d6070c0e20ed814be9d3a0a7eb340c78e624ec74
+20ba2f595e0bfbd0ebffccc7357d72f64e65f5a24653c88c0c82b103df65620a
 ```
 
 Release signing-certificate SHA-256:
@@ -64,9 +64,9 @@ The repository includes the app's Java source, resources, manifest, portable Win
 
 See [Building](docs/BUILD.md), [Testing](docs/TESTING.md) and [Architecture](docs/ARCHITECTURE.md).
 
-## Version 1.3.0
+## Version 1.3.1
 
-Adds disabled dates, recovery-list export in Settings, remembered search and scroll positions, and a sidebar background that fills the screen height. Tested on Odin 3. See [Changelog](CHANGELOG.md).
+Updates the shared Raven layout, theme controls, six-color picker, visible toggle tracks and approved family icon. Tested in both orientations and themes on Odin 3. Version 1.3.0 remains the rollback. See [Changelog](CHANGELOG.md).
 
 ## License
 
@@ -77,7 +77,7 @@ Licensed under **GPL-3.0-only**, matching Raven Backup. See [LICENSE](LICENSE).
 - `src/`, `res/`, `AndroidManifest.xml`: app source and resources.
 - `build.ps1`: portable Windows build with local development signing by default.
 - `tests/` and `scripts/`: disposable fixture sources and verification helpers.
-- `releases/v1.3.0/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
+- `releases/v1.3.1/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
 - `docs/`: installation, usage, recovery, removal, build, testing and publishing guides.
 
 See [Release status](RELEASE-STATUS.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md).

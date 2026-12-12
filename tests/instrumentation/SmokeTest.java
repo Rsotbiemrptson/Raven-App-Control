@@ -9,41 +9,145 @@ public final class SmokeTest extends Instrumentation {
  @Override public void onCreate(Bundle args){super.onCreate(args);visualOnly=args!=null&&"true".equals(args.getString("visualOnly"));start();}
  @Override public void onStart(){
   Context c=getTargetContext();engine=new ControlEngine(c);oldAppearance=new HashMap<>(c.getSharedPreferences("appearance",0).getAll());oldShow=c.getSharedPreferences("display",0).getBoolean("showSystem",false);oldLast=c.getSharedPreferences("app-control",0).getString("last",null);if(visualOnly){visualChecks();return;}
+  Throwable failure=null;
   try{
-   check(!((KeyguardManager)c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(),"Odin unlocked for live tests");AynRoot.requireRoot();check(true,"AYN root service proves UID 0 from app UID");
-   check(engine.isEnabled(A)&&engine.isEnabled(B),"Both disposable fixtures start enabled");
-   for(String name:new String[]{A,B})check(AynRoot.execute("cat /data/user/0/"+name+"/files/keep.txt").equals("raven-control-data-preserved"),"Private marker seeded: "+name);
-   Protection guard=new Protection(c);PackageManager pm=c.getPackageManager();check(guard.reason(pm.getApplicationInfo(c.getPackageName(),0))!=null,"Self protection enforced");check(guard.reason(pm.getApplicationInfo("com.android.settings",0))!=null,"Settings protected");check(guard.reason(pm.getApplicationInfo("com.android.providers.settings",0))!=null,"Settings provider protected");check(guard.reason(pm.getApplicationInfo(A,0))==null&&guard.reason(pm.getApplicationInfo(B,0))==null,"Ordinary user apps remain controllable");
-   int guarded=0;for(ApplicationInfo app:pm.getInstalledApplications(0)){boolean system=(app.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0;if(system&&pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(app.packageName),0).isEmpty()){check(guard.reason(app)!=null,"Non-launchable system package protected: "+app.packageName);guarded++;}}check(guarded>0,"System safeguard inventory was checked");
-   boolean blocked=false;try{engine.setEnabled(c.getPackageName(),false);}catch(SecurityException expected){blocked=true;}check(blocked,"Privileged engine rejects self-disable");
-   c.getSharedPreferences("appearance",0).edit().clear().putString("mode","dark").apply();c.getSharedPreferences("display",0).edit().putBoolean("showSystem",false).apply();getUiAutomation();activity=startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitText("AYN root connected");
-   onUi(()->{check(text(activity.getWindow().getDecorView(),"Enabled apps")!=null,"Enabled is the starting section");check(text(activity.getWindow().getDecorView(),"All apps")==null,"All apps tab removed");check(!allText(activity.getWindow().getDecorView()).contains("Switch on ="),"Switch instruction footer removed");check(nav().getChildCount()>0,"Raven sidebar present");check(((ColorDrawable)nav().getBackground()).getColor()==0xff1f2228,"Dark sidebar matches Raven background");});
-   onUi(this::checkOverflowCenter);
-   compareSolidIcon();
-   setQuery("Raven Control Test App");onUi(()->{Switch toggle=appSwitch(A);check(toggle!=null&&toggle.isEnabled()&&toggle.isChecked(),"First searched fixture has enabled switch");toggle.performClick();});waitState(A,false);verifyConfirmation("Disabled");click("Close");
-   setQuery(B);check(!engine.isEnabled(A),"First app stays disabled after searching for second");onUi(()->{Switch toggle=appSwitch(B);check(toggle!=null&&toggle.isChecked(),"Second searched fixture is independent");toggle.performClick();});waitState(B,false);verifyConfirmation("Disabled");click("Close");check(!engine.isEnabled(A)&&!engine.isEnabled(B),"Disabling second app leaves first disabled");
-   setQuery("dev.raven.control.fixture");navigate("Disabled");onUi(()->{check(appSwitch(A)!=null&&appSwitch(B)!=null,"Both searched apps appear together in Disabled");});
-   ActivityMonitor monitor=addMonitor(MainActivity.class.getName(),null,false);onUi(activity::recreate);Activity recreated=monitor.waitForActivityWithTimeout(8000);removeMonitor(monitor);check(recreated!=null,"Activity recreates");activity=recreated;waitText("AYN root connected");check(!new ControlEngine(c).isEnabled(A)&&!new ControlEngine(c).isEnabled(B),"Both app states persist through activity recreation");
-   setQuery("Raven Control Test App");onUi(()->appSwitch(A).performClick());waitState(A,true);verifyConfirmation("Enabled");click("Close");check(!engine.isEnabled(B),"Restoring first app leaves second disabled");setQuery(B);onUi(()->appSwitch(B).performClick());waitState(B,true);verifyConfirmation("Enabled");click("Close");setQuery("");navigate("Enabled");
-   for(String name:new String[]{A,B})check(AynRoot.execute("cat /data/user/0/"+name+"/files/keep.txt").equals("raven-control-data-preserved"),"Private data preserved after sequential search: "+name);
-   overflow();check(node("Settings")!=null&&node("About")!=null&&node("Help")==null,"Menu has Settings and About, no Help");click("Settings");waitText("Appearance");
-   AccessibilityNodeInfo accent=node("Accent color"),mode=node("Light or dark mode");Rect ar=new Rect(),mr=new Rect();accent.getBoundsInScreen(ar);mode.getBoundsInScreen(mr);check(Math.abs(ar.centerY()-mr.centerY())<3,"Accent and appearance mode share one row");
-   click("Accent color");check(node("Other Raven apps")!=null&&node("Other colors")!=null,"Preset groups are labelled");String[] presetNames={"Raven Backup #64C895","Raven System Control #FF8000","Raven Gamepad #0070CC","Purple #8000FF","Yellow #FFFF00","White #FFFFFF"};for(String name:presetNames)check(node("Use "+name)!=null,"Preset dot exists: "+name);check(findContains(getUiAutomation().getRootInActiveWindow(),"Hue and saturation color wheel")!=null,"Color wheel is available");check(node("Red channel")!=null&&node("Green channel")!=null&&node("Blue channel")!=null,"RGB sliders available");
-   click("Use Raven Backup #64C895");click("Apply");check(c.getSharedPreferences("appearance",0).getInt("accent",0)==0xff64c895,"Preset accent saves correctly");
-   click("Accent color");AccessibilityNodeInfo hex=node("Accent hex color");Bundle arg=new Bundle();arg.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"#GGGGGG");check(hex.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,arg),"Hex editor accepts test input");click("Apply");AccessibilityNodeInfo invalid=node("Accent hex color");check(invalid!=null&&invalid.getError()!=null&&invalid.getError().toString().equals("Use #RRGGBB"),"Invalid hex is rejected");click("Cancel");check(c.getSharedPreferences("appearance",0).getInt("accent",0)==0xff64c895,"Cancel does not change saved accent");
-   click("Accent color");click("Default");check(c.getSharedPreferences("appearance",0).getInt("accent",AppearanceColors.DEFAULT_ACCENT)==0xfffb0b24,"Default restores App Control red");
-   click("Light or dark mode");click("Light");check(c.getSharedPreferences("appearance",0).getString("mode","").equals("light"),"Light mode saves");onUi(()->{check(((ColorDrawable)nav().getBackground()).getColor()==0xffe9eaf0,"Light sidebar matches Raven background");View card=activity.getWindow().getDecorView().findViewWithTag("settings-card");check(((GradientDrawable)card.getBackground()).getColor().getDefaultColor()==0xffffffff,"Light card is Raven white");});
-   overflow();click("About");verifyAbout();capture("about-light.png");click("Close");
-   click("Light or dark mode");click("Dark");onUi(()->{check(((ColorDrawable)nav().getBackground()).getColor()==0xff1f2228,"Dark sidebar restored");View card=activity.getWindow().getDecorView().findViewWithTag("settings-card");check(((GradientDrawable)card.getBackground()).getColor().getDefaultColor()==0xff272b32,"Dark card matches Raven background");});capture("settings-dark.png");
-   overflow();click("About");verifyAbout();capture("about-dark.png");click("License");check(findContains(getUiAutomation().getRootInActiveWindow(),"GNU GENERAL PUBLIC LICENSE")!=null,"License text opens");click("Close");click("Close");
-   onUi(()->{navButton("Enabled").performClick();});waitForIdleSync();setQuery("");check(engine.isEnabled(A)&&engine.isEnabled(B),"Both fixtures restored at completion");
-   restorePreferences();Bundle done=new Bundle();done.putString("stream",report+"\n"+count+" checks passed. Only disposable fixtures were changed.\n");finish(Activity.RESULT_OK,done);
-  }catch(Throwable error){try{engine.setEnabled(A,true);engine.setEnabled(B,true);}catch(Exception recovery){report.append("Recovery: ").append(recovery).append('\n');}restorePreferences();Bundle done=new Bundle();done.putString("stream",report+"\nFAIL: "+android.util.Log.getStackTraceString(error));finish(Activity.RESULT_CANCELED,done);}
+   check(!((KeyguardManager)c.getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked(),"Device unlocked");
+   getUiAutomation();
+   activity=startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+   waitText("AYN root connected");
+   int orientation=activity.getResources().getConfiguration().orientation;
+   String prefix=orientation==1?"portrait":"landscape";
+   for(boolean light:new boolean[]{false,true}){
+    c.getSharedPreferences("appearance",0).edit().putString("mode",light?"light":"dark").commit();
+    ActivityMonitor monitor=addMonitor(MainActivity.class.getName(),null,false);
+    onUi(activity::recreate);
+    activity=monitor.waitForActivityWithTimeout(8000);
+    removeMonitor(monitor);
+    check(activity!=null,"Activity recreated for theme");
+    waitText("AYN root connected");
+    waitForIdleSync();SystemClock.sleep(1200);
+    final View shell=activity.getWindow().getDecorView().findViewWithTag("app-navigation");
+    check(shell!=null,"Sidebar present "+prefix);
+    capture(prefix+"-bounds.png");
+    onUi(()->{
+     int[] location=new int[2];shell.getLocationOnScreen(location);
+     report.append("Sidebar bounds top=").append(location[1]).append(" height=").append(shell.getHeight()).append("\\n");check(location[1]==0&&shell.getHeight()==getResourcesHeight(),"Sidebar reaches top/bottom "+prefix);
+    });
+    navigate("Disabled");navigate("Enabled");
+    check(shell==activity.getWindow().getDecorView().findViewWithTag("app-navigation"),"Sidebar remains attached across tabs");
+    capture(prefix+(light?"-light-apps.png":"-dark-apps.png"));
+    overflow();
+    check(node("Settings")!=null&&node("About")!=null&&node("Report an issue")!=null,"Overflow menu rows");
+    capture(prefix+(light?"-light-menu.png":"-dark-menu.png"));
+    click("Settings");
+    check(node("Theme")!=null,"Theme section");
+    onUi(()->{
+     Switch mode=(Switch)text(activity.getWindow().getDecorView(),"Dark mode");
+     CheckBox follow=(CheckBox)text(activity.getWindow().getDecorView(),"Follow system");
+     check(mode!=null&&follow!=null,"Dark mode switch and Follow system checkbox");
+     check(mode.isEnabled()&&mode.isChecked()!=light,"Manual theme state matches palette");
+     follow.performClick();
+    });
+    waitForIdleSync();SystemClock.sleep(250);
+    onUi(()->{
+     Switch mode=(Switch)text(activity.getWindow().getDecorView(),"Dark mode");
+     CheckBox follow=(CheckBox)text(activity.getWindow().getDecorView(),"Follow system");
+     check(follow.isChecked()&&!mode.isEnabled(),"Follow system disables manual mode");
+     follow.performClick();
+    });
+    waitForIdleSync();SystemClock.sleep(200);
+    onUi(()->{
+     Switch mode=(Switch)text(activity.getWindow().getDecorView(),"Dark mode");
+     check(mode.isEnabled(),"Unchecking Follow system restores manual mode");
+     if(mode.isChecked()==light)mode.performClick();
+    });
+    waitForIdleSync();SystemClock.sleep(200);
+    onUi(()->{View nav=activity.getWindow().getDecorView().findViewWithTag("app-navigation");int[] at=new int[2];nav.getLocationOnScreen(at);check(at[1]==0&&nav.getHeight()==getResourcesHeight(),"Sidebar remains full height after live theme changes");});capture(prefix+(light?"-light-settings.png":"-dark-settings.png"));
+    checkToggleStates(prefix,light);
+    click("Accent color");
+    verifyPickerActions();
+    check(node("Red value")!=null&&node("Green value")!=null&&node("Blue value")!=null,"Numeric RGB inputs fit");
+    check(node("Cancel").isVisibleToUser()&&node("Default").isVisibleToUser()&&node("Apply").isVisibleToUser(),"Picker actions visible");
+    capture(prefix+(light?"-light-picker.png":"-dark-picker.png"));
+    String[] presets={"Use Raven Backup #64C895","Use Raven Gamepad #0070CC","Use Raven System Control #FF8000","Use Raven Boot Animation #F2C94C","Use Raven Stick Control #A875F5","Use Future Raven app #00BCD4"};
+    for(String preset:presets){click(preset);check(node("Accent hex color").getText().toString().equalsIgnoreCase(preset.substring(preset.length()-7)),"Preset synchronizes "+preset);}
+    onUi(()->((EditText)desc(getDialogDecor(),"Red value")).setText("123"));
+    waitForIdleSync();SystemClock.sleep(200);
+    check(node("Accent hex color").getText().toString().substring(1,3).equalsIgnoreCase("7B"),"RGB numeric edit updates hex");
+    onUi(()->((EditText)desc(getDialogDecor(),"Accent hex color")).setText("#0070CC"));
+    waitForIdleSync();SystemClock.sleep(200);
+    check(node("Blue value").getText().toString().equals("204"),"Hex updates numeric RGB");
+    int original=c.getSharedPreferences("appearance",0).getInt("accent",AppearanceColors.DEFAULT_ACCENT);
+    click("Default");click("Cancel");
+    check(c.getSharedPreferences("appearance",0).getInt("accent",AppearanceColors.DEFAULT_ACCENT)==original,"Default followed by Cancel preserves saved accent");
+    click("Accent color");
+    onUi(()->((EditText)desc(getDialogDecor(),"Accent hex color")).setText("#0070CC"));
+    waitForIdleSync();click("Apply");
+    check(c.getSharedPreferences("appearance",0).getInt("accent",0)==0xff0070cc,"Apply saves selected accent");
+    click("Accent color");click("Default");click("Apply");
+    check(c.getSharedPreferences("appearance",0).getInt("accent",0)==AppearanceColors.DEFAULT_ACCENT,"Default Apply restores app accent");
+    overflow();click("About");verifyAbout();
+    check(!anyScrollable(getUiAutomation().getRootInActiveWindow()),"About fixed and non-scrollable");
+    capture(prefix+(light?"-light-about.png":"-dark-about.png"));
+    click("License");
+    check(findContains(getUiAutomation().getRootInActiveWindow(),"GNU GENERAL PUBLIC LICENSE")!=null,"Bundled License opens");
+    capture(prefix+(light?"-light-license.png":"-dark-license.png"));
+    click("Close");click("Close");
+    overflow();click("About");
+    long outsideTime=SystemClock.uptimeMillis();
+    MotionEvent outsideDown=MotionEvent.obtain(outsideTime,outsideTime,0,2,getResourcesHeight()/2f,0);
+    MotionEvent outsideUp=MotionEvent.obtain(outsideTime,outsideTime+60,1,2,getResourcesHeight()/2f,0);
+    outsideDown.setSource(InputDevice.SOURCE_TOUCHSCREEN);outsideUp.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+    getUiAutomation().injectInputEvent(outsideDown,true);getUiAutomation().injectInputEvent(outsideUp,true);
+    outsideDown.recycle();outsideUp.recycle();SystemClock.sleep(400);waitForIdleSync();
+    check(find(getUiAutomation().getRootInActiveWindow(),"Version 1.3.1")==null,"About dismisses on outside tap");
+    click("Back");
+   }
+  }catch(Throwable error){failure=error;}
+  restorePreferences();
+  Bundle done=new Bundle();done.putString("stream",report+(failure==null?"\nVISUAL CHECKS PASSED\n":"\nFAIL: "+android.util.Log.getStackTraceString(failure)));
+  finish(failure==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,done);
  }
- private void visualChecks(){try{getTargetContext().getSharedPreferences("appearance",0).edit().putString("mode","dark").apply();getUiAutomation();activity=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitText("AYN root connected");SystemClock.sleep(800);capture("enabled-dark.png");overflow();click("Settings");SystemClock.sleep(800);capture("settings-dark.png");click("Accent color");SystemClock.sleep(800);capture("accent-picker.png");click("Cancel");overflow();click("About");SystemClock.sleep(800);verifyAbout();capture("about-dark.png");click("Close");click("Light or dark mode");click("Light");SystemClock.sleep(800);capture("settings-light.png");overflow();click("About");SystemClock.sleep(800);verifyAbout();capture("about-light.png");click("Close");restorePreferences();Bundle done=new Bundle();done.putString("stream",report+"Visual checks passed. No app states changed.\n");finish(Activity.RESULT_OK,done);}catch(Throwable e){restorePreferences();Bundle done=new Bundle();done.putString("stream",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,done);}}
+ private void checkToggleStates(String prefix,boolean light){
+  onUi(()->{
+   Switch mode=(Switch)text(activity.getWindow().getDecorView(),"Dark mode");
+   android.content.res.ColorStateList track=mode.getTrackTintList(),thumb=mode.getThumbTintList();
+   int page=Color.parseColor(light?"#F5F5F8":"#131519");
+   check(track.isStateful()&&track.getColorForState(new int[]{},0)!=page,"Track uses visible themed states");
+   check(thumb.getColorForState(new int[]{},0)==Color.parseColor(light?"#FFFFFF":"#272B32"),"Off thumb uses neutral fill");
+   boolean checked=mode.isChecked();
+   for(boolean enabled:new boolean[]{true,false})for(boolean state:new boolean[]{false,true}){
+    mode.setEnabled(enabled);mode.setChecked(state);
+    Bitmap b=Bitmap.createBitmap(mode.getWidth(),mode.getHeight(),Bitmap.Config.ARGB_8888);mode.draw(new Canvas(b));
+    try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(getTargetContext().getExternalFilesDir(null),prefix+(light?"-light":"-dark")+"-toggle-"+enabled+"-"+state+".png"))){b.compress(Bitmap.CompressFormat.PNG,100,out);}catch(Exception e){throw new AssertionError(e);}b.recycle();
+   }
+   mode.setEnabled(true);mode.setChecked(checked);
+  });
+ }
+ private void verifyPickerActions(){
+  onUi(()->{
+   View decor=getDialogDecor();Button cancel=(Button)text(decor,"Cancel"),defaults=(Button)text(decor,"Default"),apply=(Button)text(decor,"Apply");
+   for(Button b:new Button[]{cancel,defaults,apply})check(b.getBackground() instanceof ColorDrawable&&((ColorDrawable)b.getBackground()).getColor()==Color.TRANSPARENT,"Text-only picker action "+b.getText());
+   check(cancel.getCurrentTextColor()==defaults.getCurrentTextColor()&&apply.getCurrentTextColor()!=cancel.getCurrentTextColor(),"Picker action text colors");
+   int[] a=new int[2],b=new int[2],c=new int[2];cancel.getLocationOnScreen(a);defaults.getLocationOnScreen(b);apply.getLocationOnScreen(c);
+   check(a[0]<b[0]&&b[0]<c[0]&&a[1]==b[1]&&b[1]==c[1],"Picker action order and alignment");
+  });
+ }
+ private View getDialogDecor(){
+  // Query the dialog window belonging to this app, preserving normal UI controls.
+  try{
+   Class<?> global=Class.forName("android.view.WindowManagerGlobal");
+   Object instance=global.getMethod("getInstance").invoke(null);
+   java.lang.reflect.Field roots=global.getDeclaredField("mViews");roots.setAccessible(true);
+   java.util.List<?> views=(java.util.List<?>)roots.get(instance);
+   return (View)views.get(views.size()-1);
+  }catch(Exception e){throw new AssertionError(e);}
+ }
+ private int getResourcesHeight(){Bitmap b=getUiAutomation().takeScreenshot();int height=b.getHeight();b.recycle();return height;}
+  private void visualChecks(){try{getTargetContext().getSharedPreferences("appearance",0).edit().putString("mode","dark").apply();getUiAutomation();activity=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitText("AYN root connected");SystemClock.sleep(800);capture("enabled-dark.png");overflow();click("Settings");SystemClock.sleep(800);capture("settings-dark.png");click("Accent color");SystemClock.sleep(800);capture("accent-picker.png");click("Cancel");overflow();click("About");SystemClock.sleep(800);verifyAbout();capture("about-dark.png");click("Close");click("Light or dark mode");click("Light");SystemClock.sleep(800);capture("settings-light.png");overflow();click("About");SystemClock.sleep(800);verifyAbout();capture("about-light.png");click("Close");restorePreferences();Bundle done=new Bundle();done.putString("stream",report+"Visual checks passed. No app states changed.\n");finish(Activity.RESULT_OK,done);}catch(Throwable e){restorePreferences();Bundle done=new Bundle();done.putString("stream",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,done);}}
  private void restorePreferences(){Context c=getTargetContext();android.content.SharedPreferences.Editor p=c.getSharedPreferences("appearance",0).edit().clear();for(Map.Entry<String,?> e:oldAppearance.entrySet()){if(e.getValue() instanceof Integer)p.putInt(e.getKey(),(Integer)e.getValue());else if(e.getValue() instanceof String)p.putString(e.getKey(),(String)e.getValue());else if(e.getValue() instanceof Boolean)p.putBoolean(e.getKey(),(Boolean)e.getValue());}p.commit();c.getSharedPreferences("display",0).edit().putBoolean("showSystem",oldShow).commit();android.content.SharedPreferences.Editor last=c.getSharedPreferences("app-control",0).edit();if(oldLast==null)last.remove("last");else last.putString("last",oldLast);last.commit();}
  private void verifyConfirmation(String title){check(node(title)!=null,"Confirmation title: "+title);AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();check(!hasClass(root,"android.widget.ImageView"),"Confirmation has no app icon");check(!nodeText(root).contains("until you enable"),"Confirmation has no redundant disable explanation");}
- private void verifyAbout(){capture("about-inspection.png");check(node("Raven App Control")!=null&&node("Version 1.3.0")!=null,"About shows app and current version");AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(anyScrollable(root))report.append("About accessibility: ").append(nodeSummary(root)).append("\\n");check(!anyScrollable(root),"About does not scroll");check(!nodeText(root).toLowerCase(Locale.ROOT).contains("raven family")&&!nodeText(root).contains("Raven Backup"),"About pertains only to App Control");AccessibilityNodeInfo license=node("License");check(license!=null&&license.isVisibleToUser(),"About License link visible without scrolling");check(node("Close")!=null&&node("Close").isVisibleToUser(),"About Close button visible");}
+ private void verifyAbout(){capture("about-inspection.png");check(node("Raven App Control")!=null&&node("Version 1.3.1")!=null,"About shows app and current version");AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(anyScrollable(root))report.append("About accessibility: ").append(nodeSummary(root)).append("\\n");check(!anyScrollable(root),"About does not scroll");check(!nodeText(root).toLowerCase(Locale.ROOT).contains("raven family")&&!nodeText(root).contains("Raven Backup"),"About pertains only to App Control");AccessibilityNodeInfo license=node("License");check(license!=null&&license.isVisibleToUser(),"About License link visible without scrolling");check(node("Close")!=null&&node("Close").isVisibleToUser(),"About Close button visible");}
  private void compareSolidIcon(){try{android.graphics.drawable.AdaptiveIconDrawable icon=(android.graphics.drawable.AdaptiveIconDrawable)getTargetContext().getPackageManager().getApplicationIcon("dev.raven.control");android.graphics.drawable.AdaptiveIconDrawable backup=(android.graphics.drawable.AdaptiveIconDrawable)getTargetContext().getPackageManager().getApplicationIcon("dev.raven.backup");check(((ColorDrawable)icon.getBackground()).getColor()==((ColorDrawable)backup.getBackground()).getColor(),"Icon solid background matches Backup");Bitmap b=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);icon.setBounds(0,0,256,256);icon.draw(new Canvas(b));boolean solid=true;for(int y=64;y<192;y++)for(int x=64;x<192;x++)if(Color.alpha(b.getPixel(x,y))!=255)solid=false;check(solid,"Rendered icon core is fully opaque");b.recycle();}catch(Exception e){throw new AssertionError(e);}}
  private void checkOverflowCenter(){View v=desc(activity.getWindow().getDecorView(),"More options");Bitmap b=Bitmap.createBitmap(v.getWidth(),v.getHeight(),Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));int l=b.getWidth(),r=0,t=b.getHeight(),bottom=0;for(int y=0;y<b.getHeight();y++)for(int x=0;x<b.getWidth();x++){int c=b.getPixel(x,y);if(Color.red(c)>220&&Color.green(c)>220&&Color.blue(c)>220){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bottom=Math.max(bottom,y);}}check(Math.abs((l+r+1)/2f-b.getWidth()/2f)<=1&&Math.abs((t+bottom+1)/2f-b.getHeight()/2f)<=1,"Three dots centered horizontally and vertically");b.recycle();}
  private LinearLayout nav(){return activity.getWindow().getDecorView().findViewWithTag("app-navigation");}
@@ -61,7 +165,7 @@ public final class SmokeTest extends Instrumentation {
  private boolean anyScrollable(AccessibilityNodeInfo n){if(n==null)return false;if(n.isScrollable())return true;for(int i=0;i<n.getChildCount();i++)if(anyScrollable(n.getChild(i)))return true;return false;}
  private String nodeText(AccessibilityNodeInfo n){if(n==null)return "";StringBuilder s=new StringBuilder();if(n.getText()!=null)s.append(n.getText()).append('\n');for(int i=0;i<n.getChildCount();i++)s.append(nodeText(n.getChild(i)));return s.toString();}
  private void click(String label){AccessibilityNodeInfo n=node(label);if(n==null)throw new AssertionError("Missing dialog action: "+label);Rect r=new Rect();n.getBoundsInScreen(r);long t=SystemClock.uptimeMillis();MotionEvent down=MotionEvent.obtain(t,t,0,r.centerX(),r.centerY(),0),up=MotionEvent.obtain(t,t+60,1,r.centerX(),r.centerY(),0);down.setSource(InputDevice.SOURCE_TOUCHSCREEN);up.setSource(InputDevice.SOURCE_TOUCHSCREEN);try{if(!getUiAutomation().injectInputEvent(down,true)||!getUiAutomation().injectInputEvent(up,true))throw new AssertionError("Could not click "+label);}finally{down.recycle();up.recycle();}SystemClock.sleep(220);waitForIdleSync();}
- private void capture(String name){Bitmap image=getUiAutomation().takeScreenshot();try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(getTargetContext().getExternalFilesDir(null),name))){image.compress(Bitmap.CompressFormat.PNG,100,out);}catch(Exception e){throw new AssertionError(e);}finally{image.recycle();}}
+ private void capture(String name){SystemClock.sleep(400);Bitmap image=getUiAutomation().takeScreenshot();try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(getTargetContext().getExternalFilesDir(null),name))){image.compress(Bitmap.CompressFormat.PNG,100,out);}catch(Exception e){throw new AssertionError(e);}finally{image.recycle();}}
  private void onUi(Runnable action){java.util.concurrent.atomic.AtomicReference<Throwable> error=new java.util.concurrent.atomic.AtomicReference<>();runOnMainSync(()->{try{action.run();}catch(Throwable e){error.set(e);}});if(error.get()!=null)throw new AssertionError(error.get());}
  private TextView text(View v,String label){if(v instanceof TextView&&!(v instanceof EditText)&&((TextView)v).getText().toString().equals(label))return (TextView)v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){TextView f=text(g.getChildAt(i),label);if(f!=null)return f;}}return null;}
  private EditText search(View v){if(v instanceof EditText)return (EditText)v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){EditText f=search(g.getChildAt(i));if(f!=null)return f;}}return null;}

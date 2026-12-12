@@ -1,12 +1,10 @@
-# Raven App Control 1.3.0
+# Raven App Control 1.3.1
+- Shared full-height sidebar, matching card surfaces and consistent menus.
+- Dark mode toggle and Follow system checkbox; restored visible toggle tracks.
+- Six bare preset colors: five other Raven defaults plus reserved cyan.
+- Text-only Cancel/Default/Apply picker actions, RGB numeric fields, sliders and hex.
+- Approved fixed Raven icon template with red feather and power symbol.
+- Compact About with common geometry, bundled GPL and outside dismissal.
 
-- Disabled app cards show the date and time recorded by Raven. Earlier disables display date unavailable.
-- Settings includes Export recovery list. The text file lists currently disabled packages and ADB re-enable commands, including system apps and apps disabled outside Raven.
-- Search and scroll positions return after section changes, Settings, app details and activity recreation.
-- The sidebar background fills the screen height. Its controls and main content stay clear of notification and gesture bars.
-
-Tested on AYN Odin 3 with Android 15. Twenty feature checks passed, including disabled dates, recovery-file contents, retained fixture data and navigation state. The Android Save picker also produced a readable export. A scroll-restoration timing issue was fixed and the feature checks passed again. Temporary fixtures and exports were removed, and the original disabled-package inventory matched.
-
-Normal power-menu restart and shutdown previously preserved disabled state. One immediate ADB reboot did not. This release does not address that firmware persistence edge case.
-
-[Signed APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.0) · [Checksum](releases/v1.3.0/SHA256SUMS.txt)
+Tested on Odin 3 / Android 15 in portrait and landscape, Light and Dark. 158 visual assertions passed; launcher folder icon and launch checked separately. Appearance and disabled-package inventory preserved. This is a visual release; the app-control engine is unchanged. Existing immediate-ADB-reboot persistence edge case remains unaddressed.
+Rollback: v1.3.0.
