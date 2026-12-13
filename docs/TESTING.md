@@ -13,3 +13,4 @@ The current instrumentation target is a visual suite. Build/install it signed wi
 It changes and restores appearance preferences, captures local screenshots in the app's external files directory, and does not disable apps. Remove test runner/screenshots after inspection. Use a test device; do not publish raw device evidence.
 
 Fixture and fixture2 targets remain available for separately supervised app-state/data/reboot regression work. Existing historical functional checks are not represented as newly rerun for 1.3.1. Direct wheel/slider gestures, exhaustive invalid inputs and keyboard fit were outside this visual run.
+Version 1.3.3: owner explicitly waived device tests for the transparent sidebar/About artwork change. Previous 1.3.2 results are not acceptance for this APK.
