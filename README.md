@@ -6,13 +6,13 @@
 
 Disable and re-enable apps on AYN devices while preserving their installed files and data, with search, system-app filtering and protection for essential components.
 
-**Current release: 1.3.1** · Package: `dev.raven.control` · Version code: `8` · License: **GPL-3.0-only**
+**Current release: 1.3.2** · Package: `dev.raven.control` · Version code: `9` · License: **GPL-3.0-only**
 
-[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.1/Raven-App-Control-1.3.1.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.1)
+[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.2/Raven-App-Control-1.3.2.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.2)
 
 ## Features
 
-- Switch apps off until you choose to enable them again.
+- Use an app-disable switch: on means disabled; off means enabled.
 - Search by app name or package; browse Enabled and Disabled.
 - Show or hide system apps using the toggle beside Search.
 - Protect Raven itself, Android essentials, platform-signed and non-launchable system components, shared identities, launchers, enabled keyboards, active accessibility services and device administrators.
@@ -30,7 +30,7 @@ Android 11/API 30 or later is required to install. Meeting that Android version 
 1. Download the APK from [Releases](https://github.com/Rsotbiemrptson/Raven-App-Control/releases).
 2. Open it on your device and allow installation from your chosen file manager if Android asks.
 3. Open Raven App Control and wait for **AYN root connected**.
-4. Turn an app's switch off to disable it. Open **Disabled** and turn the switch on to restore it.
+4. Turn an app's Disable switch **on** to disable it. Open **Disabled** and turn the switch **off** to enable it again.
 
 Disabled apps retain their installed files and data. Android keeps the disabled state across restarts; Raven does not need to stay running. The System apps switch beside Search applies to both lists.
 
@@ -43,13 +43,13 @@ Disabling a system app can affect features that depend on it. Protected-app rule
 Compare the APK's SHA-256 with the release's `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Raven-App-Control-1.3.1.apk -Algorithm SHA256
+Get-FileHash .\Raven-App-Control-1.3.2.apk -Algorithm SHA256
 ```
 
-Version 1.3.1 SHA-256:
+Version 1.3.2 SHA-256:
 
 ```text
-20ba2f595e0bfbd0ebffccc7357d72f64e65f5a24653c88c0c82b103df65620a
+ddff026e3299a979382f1d628f66dacf94bd1e135213183a9295b99d6b06553e
 ```
 
 Release signing-certificate SHA-256:
@@ -64,7 +64,7 @@ The repository includes the app's Java source, resources, manifest, portable Win
 
 See [Building](docs/BUILD.md), [Testing](docs/TESTING.md) and [Architecture](docs/ARCHITECTURE.md).
 
-## Version 1.3.1
+## Version 1.3.2
 
 Updates the shared Raven layout, theme controls, six-color picker, visible toggle tracks and approved family icon. Tested in both orientations and themes on Odin 3. Version 1.3.0 remains the rollback. See [Changelog](CHANGELOG.md).
 
@@ -77,7 +77,7 @@ Licensed under **GPL-3.0-only**, matching Raven Backup. See [LICENSE](LICENSE).
 - `src/`, `res/`, `AndroidManifest.xml`: app source and resources.
 - `build.ps1`: portable Windows build with local development signing by default.
 - `tests/` and `scripts/`: disposable fixture sources and verification helpers.
-- `releases/v1.3.1/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
+- `releases/v1.3.2/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
 - `docs/`: installation, usage, recovery, removal, build, testing and publishing guides.
 
 See [Release status](RELEASE-STATUS.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md).
