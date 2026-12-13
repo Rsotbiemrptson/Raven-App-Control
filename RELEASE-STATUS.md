@@ -1,5 +1,8 @@
-# Raven App Control 1.3.3
-Sidebar and About now show the approved Raven, red feather and power symbol on genuine transparency. The launcher retains its solid rounded charcoal tile. Artwork canvas/placement and 40dp/72dp display bounds remain unchanged. App-control behavior is unchanged from 1.3.2.
+# Raven App Control 1.3.4
+- Uniform 168dp sidebar in portrait and landscape, before safe edge insets.
+- Transparent 40dp icon left of the three-line title, with an 8dp gap.
+- Shared 18sp bold title, 24sp line height, 72dp minimum header and accessibility width formula.
+- Existing app-control behavior, preferences and artwork preserved.
 
-Build, signature, alignment and host artwork checks passed. Device testing was explicitly waived by the owner for this visual change; installation is not test acceptance.
-Rollback: tested v1.3.2.
+Installed and visually reviewed on Odin 3 in portrait and landscape; title and controls fit, background fills full height, and disabled-package inventory remained unchanged. Owner approved the layout. No broader functional/theme regression claimed.
+Rollback: v1.3.3, retained at the owner's explicit request. Its device tests were waived when released.

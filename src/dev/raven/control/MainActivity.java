@@ -76,18 +76,20 @@ public final class MainActivity extends Activity {
   getWindow().setStatusBarColor(Color.TRANSPARENT);getWindow().setNavigationBarColor(Color.TRANSPARENT);getWindow().setNavigationBarContrastEnforced(false);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|(lightTheme?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);getWindow().setDecorFitsSystemWindows(false);
   root=new LinearLayout(this);root.setOrientation(LinearLayout.HORIZONTAL);root.setBackgroundColor(BG);setContentView(root);
   LinearLayout nav=column();nav.setTag("app-navigation");nav.setPadding(dp(12),dp(16),dp(12),dp(12));nav.setBackgroundColor(SURFACE);
-  LinearLayout brand=landscape?row():column();
+  float fontScale=getResources().getConfiguration().fontScale;
+  int titleWidth=Math.max(96,(int)Math.ceil((83.31f*fontScale+8f)/8f)*8);
+  final int sidebarWidth=72+titleWidth;
+  LinearLayout brand=row();brand.setMinimumHeight(dp(72*fontScale));
   add(brand,appIcon(),40,40);
-  TextView brandName=text(landscape?"Raven App Control":"Raven\nApp\nControl",landscape?18:16,TEXT);
-  brandName.setTypeface(null,Typeface.BOLD);brandName.setMaxLines(3);
-  if(landscape){
-   brandName.setPadding(dp(6),0,0,0);
-   brand.addView(brandName,new LinearLayout.LayoutParams(0,-2,1));
-  }else{
-   gap(brand,8);add(brand,brandName,-1,-2);
-  }
+  TextView brandName=text("Raven\nApp\nControl",18,TEXT);
+  brandName.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
+  brandName.setMaxLines(3);brandName.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+  brandName.setIncludeFontPadding(false);
+  brandName.setLineHeight(Math.round(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,24,getResources().getDisplayMetrics())));
+  LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(dp(titleWidth),-2);titleParams.setMarginStart(dp(8));
+  brand.addView(brandName,titleParams);
   add(nav,brand,-1,-2);gap(nav,24);
-  add(root,nav,landscape?148:112,-1);
+  add(root,nav,sidebarWidth,-1);
   page=column();page.setPadding(dp(22),dp(16),dp(22),dp(12));
   root.addView(page,new LinearLayout.LayoutParams(0,-1,1));
   LinearLayout header=row();
@@ -104,7 +106,7 @@ public final class MainActivity extends Activity {
    int bottom=Math.max(bars.bottom,keyboard.bottom);
    nav.setPadding(dp(12)+bars.left,dp(16)+bars.top,dp(12),dp(12)+bottom);
    LinearLayout.LayoutParams navLayout=(LinearLayout.LayoutParams)nav.getLayoutParams();
-   int width=dp(landscape?148:112)+bars.left;
+   int width=dp(sidebarWidth)+bars.left;
    if(navLayout.width!=width){navLayout.width=width;nav.setLayoutParams(navLayout);}
    page.setPadding(dp(22),dp(16)+bars.top,dp(22)+bars.right,dp(12)+bottom);
    return insets;

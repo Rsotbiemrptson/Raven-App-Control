@@ -6,9 +6,9 @@
 
 Disable and re-enable apps on AYN devices while preserving their installed files and data, with search, system-app filtering and protection for essential components.
 
-**Current release: 1.3.3** · Package: `dev.raven.control` · Version code: `10` · License: **GPL-3.0-only**
+**Current release: 1.3.4** · Package: `dev.raven.control` · Version code: `11` · License: **GPL-3.0-only**
 
-[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.3/Raven-App-Control-1.3.3.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.3)
+[Download the APK](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/download/v1.3.4/Raven-App-Control-1.3.4.apk) · [Release notes and checksums](https://github.com/Rsotbiemrptson/Raven-App-Control/releases/tag/v1.3.4)
 
 ## Features
 
@@ -43,13 +43,13 @@ Disabling a system app can affect features that depend on it. Protected-app rule
 Compare the APK's SHA-256 with the release's `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Raven-App-Control-1.3.3.apk -Algorithm SHA256
+Get-FileHash .\Raven-App-Control-1.3.4.apk -Algorithm SHA256
 ```
 
-Version 1.3.3 SHA-256:
+Version 1.3.4 SHA-256:
 
 ```text
-4fdbfb4546aa06696fa57e4b91a1c7719481517ff097ea74e1f120dd4df9eecb
+0e409929366955c74b1b736edea75377195211a1380f80889040efc69c69da14
 ```
 
 Release signing-certificate SHA-256:
@@ -64,9 +64,9 @@ The repository includes the app's Java source, resources, manifest, portable Win
 
 See [Building](docs/BUILD.md), [Testing](docs/TESTING.md) and [Architecture](docs/ARCHITECTURE.md).
 
-## Version 1.3.3
+## Version 1.3.4
 
-Transparent Raven artwork in the sidebar and About, with the solid launcher tile retained. Device testing waived by the owner for this visual-only release. Tested 1.3.2 is retained as rollback. See [Changelog](CHANGELOG.md).
+Uniform 168dp sidebar with the icon left of the title in both orientations. Installed, visually reviewed and owner-approved on Odin 3. See [Changelog](CHANGELOG.md).
 
 ## License
 
@@ -77,7 +77,7 @@ Licensed under **GPL-3.0-only**, matching Raven Backup. See [LICENSE](LICENSE).
 - `src/`, `res/`, `AndroidManifest.xml`: app source and resources.
 - `build.ps1`: portable Windows build with local development signing by default.
 - `tests/` and `scripts/`: disposable fixture sources and verification helpers.
-- `releases/v1.3.3/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
+- `releases/v1.3.4/`: checksum, certificate fingerprint, license and release notes. APKs are available from GitHub Releases.
 - `docs/`: installation, usage, recovery, removal, build, testing and publishing guides.
 
 See [Release status](RELEASE-STATUS.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md).

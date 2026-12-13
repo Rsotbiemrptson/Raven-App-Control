@@ -1,1 +1,1 @@
-package dev.raven.control; final class BuildInfo { static final String BUILD_DATE="2026-12-12"; }
+package dev.raven.control; final class BuildInfo { static final String BUILD_DATE="2026-12-13"; }
